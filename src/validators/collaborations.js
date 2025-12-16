@@ -1,6 +1,7 @@
 const Joi = require('joi');
 const ClientError = require('../exceptions/ClientError');
 
+// Validasi permintaan tambah/hapus kolaborator
 const schema = Joi.object({
   playlistId: Joi.string().required(),
   userId: Joi.string().required()

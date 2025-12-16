@@ -1,5 +1,6 @@
 const { nanoid } = require('nanoid');
 
+// Generator ID dengan prefix berbeda per entitas (memudahkan penelusuran di log/DB)
 const generateUserId = () => `user-${nanoid(12)}`;
 const generateAlbumId = () => `album-${nanoid(16)}`;
 const generateSongId = () => `song-${nanoid(16)}`;

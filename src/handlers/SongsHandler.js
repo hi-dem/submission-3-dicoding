@@ -7,6 +7,7 @@ class SongsHandler {
     autoBind(this);
   }
 
+  // POST /songs — buat lagu
   async postSongHandler(request, h) {
     try {
       validateSongPayload(request.payload);
@@ -20,6 +21,7 @@ class SongsHandler {
     }
   }
 
+  // GET /songs — list lagu (filter title/performer opsional)
   async getSongsHandler(request) {
     try {
       const { title, performer } = request.query;
@@ -31,6 +33,7 @@ class SongsHandler {
     }
   }
 
+  // GET /songs/{id} — detail lagu
   async getSongByIdHandler(request) {
     try {
       const { id } = request.params;
@@ -42,6 +45,7 @@ class SongsHandler {
     }
   }
 
+  // PUT /songs/{id} — update lagu
   async putSongByIdHandler(request) {
     try {
       const { id } = request.params;
@@ -54,6 +58,7 @@ class SongsHandler {
     }
   }
 
+  // DELETE /songs/{id} — hapus lagu
   async deleteSongByIdHandler(request) {
     try {
       const { id } = request.params;

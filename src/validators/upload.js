@@ -2,6 +2,7 @@ const Joi = require('joi');
 const mime = require('mime-types');
 const ClientError = require('../exceptions/ClientError');
 
+// Validasi upload cover: tipe JPG/PNG, ukuran <= 512KB
 const MAX_SIZE = 512000; // 500KB
 const ALLOWED_MIME = ['image/jpeg', 'image/png'];
 
@@ -23,9 +24,8 @@ const validateUploadPayload = (file) => {
     throw new ClientError('Ukuran berkas melebihi 512KB', 413);
   }
 
-  // Optional: normalisasi ekstensi
-  const ext = mime.extension(mimeType);
-  file.normalizedExtension = ext;
+  // Optional: simpan ekstensi terdeteksi
+  file.normalizedExtension = mime.extension(mimeType);
 
   return true;
 };

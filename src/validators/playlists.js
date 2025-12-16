@@ -1,6 +1,7 @@
 const Joi = require('joi');
 const ClientError = require('../exceptions/ClientError');
 
+// Validasi pembuatan playlist & penambahan lagu ke playlist
 const playlistSchema = Joi.object({
   name: Joi.string().required()
 });

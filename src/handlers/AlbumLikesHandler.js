@@ -6,6 +6,7 @@ class AlbumLikesHandler {
     autoBind(this);
   }
 
+  // POST /albums/{id}/likes — pengguna menyukai album
   async postAlbumLikeHandler(request, h) {
     const { id: albumId } = request.params;
     const { id: userId } = request.auth.credentials;
@@ -17,6 +18,7 @@ class AlbumLikesHandler {
     return res;
   }
 
+  // DELETE /albums/{id}/likes — pengguna batal menyukai album
   async deleteAlbumLikeHandler(request) {
     const { id: albumId } = request.params;
     const { id: userId } = request.auth.credentials;
@@ -26,6 +28,7 @@ class AlbumLikesHandler {
     return { status: 'success', message: 'Batal menyukai album' };
   }
 
+  // GET /albums/{id}/likes — ambil jumlah likes (X-Data-Source: cache jika hit)
   async getAlbumLikesHandler(request, h) {
     const { id: albumId } = request.params;
     const { likes, source } = await this._albumLikesService.getAlbumLikes(albumId);

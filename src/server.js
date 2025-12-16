@@ -31,14 +31,17 @@ const routes = require('./routes');
 const ClientError = require('./exceptions/ClientError');
 
 const init = async () => {
+  // Setup server Hapi
   const server = Hapi.server({
     port: config.app.port,
     host: config.app.host,
     routes: { cors: { origin: ['*'] } }
   });
 
+  // Register plugin JWT & Inert (static files)
   await server.register([Jwt, Inert]);
 
+  // Strategi auth JWT
   server.auth.strategy('openmusic_jwt', 'jwt', {
     keys: process.env.ACCESS_TOKEN_KEY,
     verify: {
@@ -53,7 +56,7 @@ const init = async () => {
     })
   });
 
-  // Services
+  // Inisialisasi service
   const cacheService = new CacheService();
   const storageService = new StorageService();
   const usersService = new UsersService();
@@ -65,7 +68,7 @@ const init = async () => {
   const albumLikesService = new AlbumLikesService(cacheService);
   const producerService = new ProducerService();
 
-  // Handlers
+  // Inisialisasi handler
   const usersHandler = new UsersHandler(usersService);
   const authenticationsHandler = new AuthenticationsHandler({ usersService, authenticationsService });
   const albumsHandler = new AlbumsHandler(albumsService, storageService);
@@ -75,7 +78,7 @@ const init = async () => {
   const albumLikesHandler = new AlbumLikesHandler(albumLikesService);
   const exportsHandler = new ExportsHandler(playlistsService, producerService);
 
-  // Routes
+  // Daftar route
   server.route(routes({
     usersHandler,
     authenticationsHandler,
@@ -87,7 +90,7 @@ const init = async () => {
     exportsHandler
   }));
 
-  // Static uploads
+  // Static file serving untuk /uploads/*
   server.route({
     method: 'GET',
     path: '/uploads/{param*}',
@@ -100,23 +103,26 @@ const init = async () => {
     }
   });
 
-  // Global error formatter
+  // Formatter error global
   server.ext('onPreResponse', (request, h) => {
     const { response } = request;
 
     if (response instanceof Error) {
+      // Error 4xx yang dikendalikan
       if (response instanceof ClientError) {
         const res = h.response({ status: 'fail', message: response.message });
         res.code(response.statusCode || 400);
         return res;
       }
 
+      // Error Boom dari Hapi
       if (response.isBoom) {
         const res = h.response({ status: 'fail', message: response.message });
         res.code(response.output.statusCode);
         return res;
       }
 
+      // Error lain (5xx)
       if (!response.isServer) return h.continue;
 
       console.error('[SERVER ERROR]', response);

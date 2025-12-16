@@ -3,6 +3,7 @@ const config = require('../utils/config');
 
 class MailSender {
   constructor() {
+    // Inisialisasi transporter SMTP
     this._transporter = nodemailer.createTransport({
       host: config.smtp.host,
       port: config.smtp.port,
@@ -14,6 +15,7 @@ class MailSender {
     });
   }
 
+  // Kirim email dengan lampiran JSON playlist
   async sendEmail(targetEmail, content) {
     const message = {
       from: config.smtp.user,

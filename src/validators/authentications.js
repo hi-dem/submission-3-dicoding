@@ -1,6 +1,7 @@
 const Joi = require('joi');
 const ClientError = require('../exceptions/ClientError');
 
+// Validasi login & refresh token
 const loginSchema = Joi.object({
   username: Joi.string().required(),
   password: Joi.string().required()

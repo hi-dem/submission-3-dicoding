@@ -7,6 +7,7 @@ class UsersHandler {
     autoBind(this);
   }
 
+  // POST /users — daftar user baru
   async postUserHandler(request, h) {
     validateUserPayload(request.payload);
     const userId = await this._usersService.addUser(request.payload);
@@ -15,6 +16,7 @@ class UsersHandler {
     return res;
   }
 
+  // GET /users/{id} — ambil profil user
   async getUserByIdHandler(request) {
     const { id } = request.params;
     const user = await this._usersService.getUserById(id);

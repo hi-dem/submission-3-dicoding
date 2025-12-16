@@ -3,6 +3,7 @@ const { generateSongId } = require('../utils/idGenerator');
 const ClientError = require('../exceptions/ClientError');
 
 class SongsService {
+  // Tambah lagu
   async addSong({ title, year, performer, genre, duration, albumId }) {
     const id = generateSongId();
     try {
@@ -17,6 +18,7 @@ class SongsService {
     }
   }
 
+  // List lagu (filter title/performer opsional)
   async getSongs({ title, performer } = {}) {
     try {
       const conditions = [];
@@ -33,10 +35,7 @@ class SongsService {
       }
       
       const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
-      const result = await pool.query(
-        `SELECT id,title,performer FROM songs ${where}`,
-        values
-      );
+      const result = await pool.query(`SELECT id,title,performer FROM songs ${where}`, values);
       return result.rows;
     } catch (error) {
       console.error('Database error in getSongs:', error.message);
@@ -44,15 +43,15 @@ class SongsService {
     }
   }
 
+  // Detail lagu by id
   async getSongById(id) {
     try {
       const result = await pool.query(
         'SELECT id,title,year,performer,genre,duration,album_id FROM songs WHERE id=$1',
         [id]
       );
-      if (!result.rowCount) {
-        throw new ClientError('Lagu tidak ditemukan', 404);
-      }
+      if (!result.rowCount) throw new ClientError('Lagu tidak ditemukan', 404);
+
       const row = result.rows[0];
       return {
         id: row.id,
@@ -70,15 +69,14 @@ class SongsService {
     }
   }
 
+  // Update lagu
   async editSongById(id, { title, year, performer, genre, duration, albumId }) {
     try {
       const result = await pool.query(
         'UPDATE songs SET title=$1, year=$2, performer=$3, genre=$4, duration=$5, album_id=$6 WHERE id=$7 RETURNING id',
         [title, year, performer, genre, duration || null, albumId || null, id]
       );
-      if (!result.rowCount) {
-        throw new ClientError('Lagu tidak ditemukan', 404);
-      }
+      if (!result.rowCount) throw new ClientError('Lagu tidak ditemukan', 404);
     } catch (error) {
       if (error instanceof ClientError) throw error;
       console.error('Database error in editSongById:', error.message);
@@ -86,12 +84,11 @@ class SongsService {
     }
   }
 
+  // Hapus lagu
   async deleteSongById(id) {
     try {
       const result = await pool.query('DELETE FROM songs WHERE id=$1 RETURNING id', [id]);
-      if (!result.rowCount) {
-        throw new ClientError('Lagu tidak ditemukan', 404);
-      }
+      if (!result.rowCount) throw new ClientError('Lagu tidak ditemukan', 404);
     } catch (error) {
       if (error instanceof ClientError) throw error;
       console.error('Database error in deleteSongById:', error.message);

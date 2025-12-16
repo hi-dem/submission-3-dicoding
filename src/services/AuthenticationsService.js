@@ -2,26 +2,14 @@ const pool = require('../database/pool');
 const ClientError = require('../exceptions/ClientError');
 
 class AuthenticationsService {
+  // Simpan refresh token
   async addRefreshToken(token) {
     try {
-      if (!token || typeof token !== 'string') {
-        throw new ClientError('Token invalid', 400);
-      }
-
+      if (!token || typeof token !== 'string') throw new ClientError('Token invalid', 400);
       const trimmedToken = token.trim();
-      
-      if (trimmedToken === '') {
-        throw new ClientError('Token kosong', 400);
-      }
+      if (trimmedToken === '') throw new ClientError('Token kosong', 400);
 
-      console.log('[ADD TOKEN] Saving token, length:', trimmedToken.length);
-      
-      await pool.query(
-        'INSERT INTO authentications(token) VALUES($1)',
-        [trimmedToken]
-      );
-      
-      console.log('[ADD TOKEN] ✅ Token saved');
+      await pool.query('INSERT INTO authentications(token) VALUES($1)', [trimmedToken]);
     } catch (error) {
       if (error instanceof ClientError) throw error;
       console.error('[ADD TOKEN] Error:', error.message);
@@ -29,31 +17,15 @@ class AuthenticationsService {
     }
   }
 
+  // Validasi refresh token ada di DB
   async verifyRefreshToken(token) {
     try {
-      if (!token || typeof token !== 'string') {
-        throw new ClientError('Token invalid', 400);
-      }
-
+      if (!token || typeof token !== 'string') throw new ClientError('Token invalid', 400);
       const trimmedToken = token.trim();
-      
-      if (trimmedToken === '') {
-        throw new ClientError('Token kosong', 400);
-      }
+      if (trimmedToken === '') throw new ClientError('Token kosong', 400);
 
-      console.log('[VERIFY TOKEN] Checking token, length:', trimmedToken.length);
-      
-      const result = await pool.query(
-        'SELECT token FROM authentications WHERE token = $1',
-        [trimmedToken]
-      );
-      
-      if (!result.rowCount) {
-        console.log('[VERIFY TOKEN] Token NOT found in DB');
-        throw new ClientError('Refresh token tidak valid', 400);
-      }
-      
-      console.log('[VERIFY TOKEN] ✅ Token found in DB');
+      const result = await pool.query('SELECT token FROM authentications WHERE token = $1', [trimmedToken]);
+      if (!result.rowCount) throw new ClientError('Refresh token tidak valid', 400);
     } catch (error) {
       if (error instanceof ClientError) throw error;
       console.error('[VERIFY TOKEN] Error:', error.message);
@@ -61,20 +33,13 @@ class AuthenticationsService {
     }
   }
 
+  // Hapus refresh token
   async deleteRefreshToken(token) {
     try {
-      if (!token || typeof token !== 'string') {
-        throw new ClientError('Token invalid', 400);
-      }
-
+      if (!token || typeof token !== 'string') throw new ClientError('Token invalid', 400);
       const trimmedToken = token.trim();
-      
-      const result = await pool.query(
-        'DELETE FROM authentications WHERE token = $1',
-        [trimmedToken]
-      );
-      
-      console.log('[DELETE TOKEN] Deleted, rows affected:', result.rowCount);
+
+      await pool.query('DELETE FROM authentications WHERE token = $1', [trimmedToken]);
     } catch (error) {
       if (error instanceof ClientError) throw error;
       console.error('[DELETE TOKEN] Error:', error.message);

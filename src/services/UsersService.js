@@ -4,15 +4,14 @@ const { generateUserId } = require('../utils/idGenerator');
 const ClientError = require('../exceptions/ClientError');
 
 class UsersService {
+  // Daftar user baru
   async addUser({ username, password, fullname }) {
     const result = await pool.query('SELECT id FROM users WHERE username = $1', [username]);
-    if (result.rowCount) {
-      throw new ClientError('Username sudah terdaftar', 400);
-    }
+    if (result.rowCount) throw new ClientError('Username sudah terdaftar', 400);
 
     const hashedPassword = await bcrypt.hash(password, 10);
-
     const id = generateUserId();
+
     try {
       const res = await pool.query(
         'INSERT INTO users(id, username, password, fullname) VALUES($1, $2, $3, $4) RETURNING id',
@@ -25,35 +24,21 @@ class UsersService {
     }
   }
 
+  // Ambil user by id
   async getUserById(id) {
-    const result = await pool.query(
-      'SELECT id, username, fullname FROM users WHERE id = $1',
-      [id]
-    );
-
-    if (!result.rowCount) {
-      throw new ClientError('User tidak ditemukan', 404);
-    }
-
+    const result = await pool.query('SELECT id, username, fullname FROM users WHERE id = $1', [id]);
+    if (!result.rowCount) throw new ClientError('User tidak ditemukan', 404);
     return result.rows[0];
   }
 
+  // Verifikasi kredensial login
   async verifyUserCredential(username, password) {
-    const result = await pool.query(
-      'SELECT id, password FROM users WHERE username = $1',
-      [username]
-    );
-
-    if (!result.rowCount) {
-      throw new ClientError('Kredensial yang Anda berikan salah', 401);
-    }
+    const result = await pool.query('SELECT id, password FROM users WHERE username = $1', [username]);
+    if (!result.rowCount) throw new ClientError('Kredensial yang Anda berikan salah', 401);
 
     const { id, password: hashedPassword } = result.rows[0];
     const isValidPassword = await bcrypt.compare(password, hashedPassword);
-
-    if (!isValidPassword) {
-      throw new ClientError('Kredensial yang Anda berikan salah', 401);
-    }
+    if (!isValidPassword) throw new ClientError('Kredensial yang Anda berikan salah', 401);
 
     return id;
   }

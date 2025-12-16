@@ -8,11 +8,13 @@ class AlbumLikesService {
     this._cacheTTL = 1800; // 30 menit
   }
 
+  // Pastikan album ada sebelum operasi
   async _verifyAlbumExists(albumId) {
     const res = await pool.query('SELECT id FROM albums WHERE id=$1', [albumId]);
     if (!res.rowCount) throw new ClientError('Album tidak ditemukan', 404);
   }
 
+  // Tambah like (cek duplikasi, clear cache)
   async likeAlbum(userId, albumId) {
     await this._verifyAlbumExists(albumId);
 
@@ -32,6 +34,7 @@ class AlbumLikesService {
     return id;
   }
 
+  // Hapus like (clear cache)
   async unlikeAlbum(userId, albumId) {
     await this._verifyAlbumExists(albumId);
 
@@ -43,6 +46,7 @@ class AlbumLikesService {
     await this._cacheService.delete(`albums:${albumId}:likes`);
   }
 
+  // Ambil jumlah likes, coba cache dulu
   async getAlbumLikes(albumId) {
     await this._verifyAlbumExists(albumId);
 

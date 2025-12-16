@@ -8,6 +8,7 @@ class ProducerService {
     this._channel = null;
   }
 
+  // Ambil channel, buat jika belum ada
   async _getChannel() {
     if (this._channel) return this._channel;
     this._connection = await amqp.connect(config.rabbitMq.server);
@@ -16,12 +17,14 @@ class ProducerService {
     return this._channel;
   }
 
+  // Kirim pesan ke queue (persistent)
   async sendMessage(message) {
     const channel = await this._getChannel();
     const payload = Buffer.from(JSON.stringify(message));
     await channel.sendToQueue(this._queueName, payload, { persistent: true });
   }
 
+  // Tutup channel/connection bila perlu
   async close() {
     if (this._channel) await this._channel.close();
     if (this._connection) await this._connection.close();

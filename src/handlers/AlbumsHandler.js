@@ -9,6 +9,7 @@ class AlbumsHandler {
     autoBind(this);
   }
 
+  // POST /albums — buat album baru
   async postAlbumHandler(request, h) {
     validateAlbumPayload(request.payload);
     const { name, year } = request.payload;
@@ -18,12 +19,14 @@ class AlbumsHandler {
     return res;
   }
 
+  // GET /albums/{id} — detail album + songs
   async getAlbumByIdHandler(request) {
     const { id } = request.params;
     const album = await this._albumsService.getAlbumById(id);
     return { status: 'success', data: { album } };
   }
 
+  // PUT /albums/{id} — update album
   async putAlbumByIdHandler(request) {
     validateAlbumPayload(request.payload);
     const { id } = request.params;
@@ -32,12 +35,14 @@ class AlbumsHandler {
     return { status: 'success', message: 'Album berhasil diperbarui' };
   }
 
+  // DELETE /albums/{id} — hapus album
   async deleteAlbumByIdHandler(request) {
     const { id } = request.params;
     await this._albumsService.deleteAlbumById(id);
     return { status: 'success', message: 'Album berhasil dihapus' };
   }
 
+  // POST /albums/{id}/covers — upload cover (multipart)
   async postAlbumCoverHandler(request, h) {
     const { id } = request.params;
     const { cover } = request.payload; // field form-data: cover
@@ -54,8 +59,9 @@ class AlbumsHandler {
     return res;
   }
 
+  // Helper: konversi stream/file hapi ke Buffer
   async _toBuffer(file) {
-    if (file._data) return file._data; // hapi can provide _data
+    if (file._data) return file._data; // hapi kadang sudah menaruh di _data
     const chunks = [];
     for await (const chunk of file) {
       chunks.push(chunk);

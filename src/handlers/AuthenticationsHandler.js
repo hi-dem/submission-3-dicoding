@@ -10,6 +10,7 @@ class AuthenticationsHandler {
     autoBind(this);
   }
 
+  // POST /authentications — login, terbitkan access & refresh token
   async postAuthenticationHandler(request, h) {
     try {
       validateLoginPayload(request.payload);
@@ -18,8 +19,6 @@ class AuthenticationsHandler {
 
       const accessToken = jwt.sign({ userId }, process.env.ACCESS_TOKEN_KEY, { algorithm: 'HS256' });
       const refreshToken = jwt.sign({ userId }, process.env.REFRESH_TOKEN_KEY, { algorithm: 'HS256' });
-
-      console.log('[LOGIN] Generated refresh token:', refreshToken.substring(0, 30) + '...');
 
       await this._authenticationsService.addRefreshToken(refreshToken);
 
@@ -32,26 +31,18 @@ class AuthenticationsHandler {
     }
   }
 
+  // PUT /authentications — tukar refresh token jadi access token baru
   async putAuthenticationHandler(request) {
     try {
       validateRefreshPayload(request.payload);
       const { refreshToken } = request.payload;
-
-      if (typeof refreshToken !== 'string') {
-        throw new ClientError('Refresh token harus string', 400);
-      }
+      if (typeof refreshToken !== 'string') throw new ClientError('Refresh token harus string', 400);
 
       const trimmedToken = refreshToken.trim();
-
-      console.log('[REFRESH] Received token length:', trimmedToken.length);
-
       await this._authenticationsService.verifyRefreshToken(trimmedToken);
 
       const decoded = jwt.verify(trimmedToken, process.env.REFRESH_TOKEN_KEY);
       const { userId } = decoded;
-
-      console.log('[REFRESH] ✅ Token verified');
-
       const accessToken = jwt.sign({ userId }, process.env.ACCESS_TOKEN_KEY, { algorithm: 'HS256' });
 
       return { status: 'success', data: { accessToken } };
@@ -61,17 +52,14 @@ class AuthenticationsHandler {
     }
   }
 
+  // DELETE /authentications — revoke refresh token
   async deleteAuthenticationHandler(request) {
     try {
       validateRefreshPayload(request.payload);
       const { refreshToken } = request.payload;
-
-      if (typeof refreshToken !== 'string') {
-        throw new ClientError('Refresh token harus string', 400);
-      }
+      if (typeof refreshToken !== 'string') throw new ClientError('Refresh token harus string', 400);
 
       const trimmedToken = refreshToken.trim();
-
       await this._authenticationsService.verifyRefreshToken(trimmedToken);
       await this._authenticationsService.deleteRefreshToken(trimmedToken);
       

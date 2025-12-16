@@ -3,6 +3,7 @@ const { generateAlbumId } = require('../utils/idGenerator');
 const ClientError = require('../exceptions/ClientError');
 
 class AlbumsService {
+  // Buat album baru
   async addAlbum({ name, year }) {
     const id = generateAlbumId();
     try {
@@ -17,6 +18,7 @@ class AlbumsService {
     }
   }
 
+  // Update URL/path cover album
   async updateAlbumCover(id, coverUrl) {
     const result = await pool.query(
       'UPDATE albums SET cover=$1 WHERE id=$2 RETURNING id',
@@ -26,6 +28,7 @@ class AlbumsService {
     return result.rows[0].id;
   }
 
+  // Detail album + daftar lagu
   async getAlbumById(id) {
     try {
       const result = await pool.query(
@@ -38,9 +41,8 @@ class AlbumsService {
          GROUP BY a.id`,
         [id]
       );
-      if (!result.rowCount) {
-        throw new ClientError('Album tidak ditemukan', 404);
-      }
+      if (!result.rowCount) throw new ClientError('Album tidak ditemukan', 404);
+
       const row = result.rows[0];
       return {
         id: row.id,
@@ -56,15 +58,14 @@ class AlbumsService {
     }
   }
 
+  // Edit album
   async editAlbumById(id, { name, year }) {
     try {
       const result = await pool.query(
         'UPDATE albums SET name=$1, year=$2 WHERE id=$3 RETURNING id',
         [name, year, id]
       );
-      if (!result.rowCount) {
-        throw new ClientError('Album tidak ditemukan', 404);
-      }
+      if (!result.rowCount) throw new ClientError('Album tidak ditemukan', 404);
     } catch (error) {
       if (error instanceof ClientError) throw error;
       console.error('Database error in editAlbumById:', error.message);
@@ -72,12 +73,11 @@ class AlbumsService {
     }
   }
 
+  // Hapus album
   async deleteAlbumById(id) {
     try {
       const result = await pool.query('DELETE FROM albums WHERE id=$1 RETURNING id', [id]);
-      if (!result.rowCount) {
-        throw new ClientError('Album tidak ditemukan', 404);
-      }
+      if (!result.rowCount) throw new ClientError('Album tidak ditemukan', 404);
     } catch (error) {
       if (error instanceof ClientError) throw error;
       console.error('Database error in deleteAlbumById:', error.message);

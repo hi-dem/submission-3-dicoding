@@ -2,7 +2,9 @@
 
 exports.shorthands = undefined;
 
+// Migrasi v2: membuat tabel utama (users, albums, playlists, dsb.)
 exports.up = (pgm) => {
+  // User & auth
   pgm.createTable('users', {
     id: { type: 'text', primaryKey: true },
     username: { type: 'text', notNull: true, unique: true },
@@ -14,6 +16,7 @@ exports.up = (pgm) => {
     token: { type: 'text', notNull: true, primaryKey: true }
   });
 
+  // Albums & songs
   pgm.createTable('albums', {
     id: { type: 'text', primaryKey: true },
     name: { type: 'text', notNull: true },
@@ -30,6 +33,7 @@ exports.up = (pgm) => {
     album_id: { type: 'text', references: 'albums(id)', onDelete: 'SET NULL' }
   });
 
+  // Playlists & relasi
   pgm.createTable('playlists', {
     id: { type: 'text', primaryKey: true },
     name: { type: 'text', notNull: true },
@@ -48,10 +52,12 @@ exports.up = (pgm) => {
     user_id: { type: 'text', references: 'users(id)', onDelete: 'CASCADE' }
   });
 
+  // Kombinasi unik kolaborasi
   pgm.addConstraint('collaborations', 'unique_playlist_user', {
     unique: ['playlist_id', 'user_id']
   });
 
+  // Log aktivitas playlist
   pgm.createTable('playlist_song_activities', {
     id: { type: 'text', primaryKey: true },
     playlist_id: { type: 'text', references: 'playlists(id)', onDelete: 'CASCADE' },
@@ -62,6 +68,7 @@ exports.up = (pgm) => {
   });
 };
 
+// Rollback v2: drop tabel berurutan dari yang bergantung
 exports.down = (pgm) => {
   pgm.dropTable('playlist_song_activities');
   pgm.dropTable('collaborations');

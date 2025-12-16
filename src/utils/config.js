@@ -1,10 +1,13 @@
 require('dotenv').config();
 
+// Konfigurasi terpusat: host/port server, lokasi upload, public URL, koneksi MQ/Redis/SMTP.
 const config = {
   app: {
     host: process.env.HOST || 'localhost',
     port: Number(process.env.PORT || 5000),
+    // Folder penyimpanan file upload lokal
     uploadDir: process.env.UPLOAD_DIR || `${__dirname}/../uploads`,
+    // Digunakan untuk membentuk URL publik cover
     publicUrl: process.env.PUBLIC_URL || `http://${process.env.HOST || 'localhost'}:${process.env.PORT || 5000}`,
   },
   rabbitMq: {

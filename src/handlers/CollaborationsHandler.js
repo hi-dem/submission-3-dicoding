@@ -8,23 +8,29 @@ class CollaborationsHandler {
     autoBind(this);
   }
 
+  // POST /collaborations — tambah kolaborator, hanya owner playlist
   async postCollaborationHandler(request, h) {
     validateCollaborationPayload(request.payload);
     const { playlistId, userId } = request.payload;
     const { id: owner } = request.auth.credentials;
+
     await this._playlistsService.verifyPlaylistOwner(playlistId, owner);
     const collaborationId = await this._collaborationsService.addCollaboration(playlistId, userId);
+
     const res = h.response({ status: 'success', data: { collaborationId } });
     res.code(201);
     return res;
   }
 
+  // DELETE /collaborations — hapus kolaborator, hanya owner playlist
   async deleteCollaborationHandler(request) {
     validateCollaborationPayload(request.payload);
     const { playlistId, userId } = request.payload;
     const { id: owner } = request.auth.credentials;
+
     await this._playlistsService.verifyPlaylistOwner(playlistId, owner);
     await this._collaborationsService.deleteCollaboration(playlistId, userId);
+
     return { status: 'success', message: 'Kolaborasi berhasil dihapus' };
   }
 }

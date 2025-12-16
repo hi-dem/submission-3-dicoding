@@ -1,6 +1,7 @@
 const Joi = require('joi');
 const ClientError = require('../exceptions/ClientError');
 
+// Validasi data lagu
 const schema = Joi.object({
   title: Joi.string().required(),
   year: Joi.number().integer().min(1900).max(new Date().getFullYear()).required(),

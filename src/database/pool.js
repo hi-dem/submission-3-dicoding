@@ -16,3 +16,5 @@ pool.on('error', (err) => {
 pool.close = () => pool.end();
 
 module.exports = pool;
+
+//example

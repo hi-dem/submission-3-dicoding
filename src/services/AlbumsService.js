@@ -17,10 +17,19 @@ class AlbumsService {
     }
   }
 
+  async updateAlbumCover(id, coverUrl) {
+    const result = await pool.query(
+      'UPDATE albums SET cover=$1 WHERE id=$2 RETURNING id',
+      [coverUrl, id]
+    );
+    if (!result.rowCount) throw new ClientError('Album tidak ditemukan', 404);
+    return result.rows[0].id;
+  }
+
   async getAlbumById(id) {
     try {
       const result = await pool.query(
-        `SELECT a.id, a.name, a.year, 
+        `SELECT a.id, a.name, a.year, a.cover,
                 json_agg(json_build_object('id', s.id, 'title', s.title, 'performer', s.performer, 'genre', s.genre, 'duration', s.duration, 'albumId', s.album_id)) 
                 FILTER (WHERE s.id IS NOT NULL) as songs
          FROM albums a
@@ -37,7 +46,8 @@ class AlbumsService {
         id: row.id,
         name: row.name,
         year: row.year,
-        songs: row.songs || []
+        coverUrl: row.cover || null,
+        songs: row.songs || [],
       };
     } catch (error) {
       if (error instanceof ClientError) throw error;

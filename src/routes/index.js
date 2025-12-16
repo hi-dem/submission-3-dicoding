@@ -1,32 +1,73 @@
-module.exports = ({ usersHandler, authenticationsHandler, albumsHandler, songsHandler, playlistsHandler, collaborationsHandler }) => [
-  { method: 'POST', path: '/users', handler: usersHandler.postUserHandler.bind(usersHandler) },
-  { method: 'GET', path: '/users/{id}', handler: usersHandler.getUserByIdHandler.bind(usersHandler) },
+module.exports = ({
+  usersHandler,
+  authenticationsHandler,
+  albumsHandler,
+  songsHandler,
+  playlistsHandler,
+  collaborationsHandler,
+  albumLikesHandler,
+  exportsHandler
+}) => [
+  // Users
+  { method: 'POST', path: '/users', handler: usersHandler.postUserHandler },
 
-  { method: 'POST', path: '/authentications', handler: authenticationsHandler.postAuthenticationHandler.bind(authenticationsHandler) },
-  { method: 'PUT', path: '/authentications', handler: authenticationsHandler.putAuthenticationHandler.bind(authenticationsHandler) },
-  { method: 'DELETE', path: '/authentications', handler: authenticationsHandler.deleteAuthenticationHandler.bind(authenticationsHandler) },
+  // Auth
+  { method: 'POST', path: '/authentications', handler: authenticationsHandler.postAuthenticationHandler },
+  { method: 'PUT', path: '/authentications', handler: authenticationsHandler.putAuthenticationHandler },
+  { method: 'DELETE', path: '/authentications', handler: authenticationsHandler.deleteAuthenticationHandler },
 
-  { method: 'POST', path: '/albums', handler: albumsHandler.postAlbumHandler.bind(albumsHandler) },
-  { method: 'GET', path: '/albums/{id}', handler: albumsHandler.getAlbumByIdHandler.bind(albumsHandler) },
-  { method: 'PUT', path: '/albums/{id}', handler: albumsHandler.putAlbumByIdHandler.bind(albumsHandler) },
-  { method: 'DELETE', path: '/albums/{id}', handler: albumsHandler.deleteAlbumByIdHandler.bind(albumsHandler) },
+  // Albums
+  { method: 'POST', path: '/albums', handler: albumsHandler.postAlbumHandler },
+  { method: 'GET', path: '/albums/{id}', handler: albumsHandler.getAlbumByIdHandler },
+  { method: 'PUT', path: '/albums/{id}', handler: albumsHandler.putAlbumByIdHandler },
+  { method: 'DELETE', path: '/albums/{id}', handler: albumsHandler.deleteAlbumByIdHandler },
 
-  { method: 'POST', path: '/songs', handler: songsHandler.postSongHandler.bind(songsHandler) },
-  { method: 'GET', path: '/songs', handler: songsHandler.getSongsHandler.bind(songsHandler) },
-  { method: 'GET', path: '/songs/{id}', handler: songsHandler.getSongByIdHandler.bind(songsHandler) },
-  { method: 'PUT', path: '/songs/{id}', handler: songsHandler.putSongByIdHandler.bind(songsHandler) },
-  { method: 'DELETE', path: '/songs/{id}', handler: songsHandler.deleteSongByIdHandler.bind(songsHandler) },
+  // Album cover upload (auth, multipart)
+  {
+    method: 'POST',
+    path: '/albums/{id}/covers',
+    handler: albumsHandler.postAlbumCoverHandler,
+    options: {
+      auth: 'openmusic_jwt',
+      payload: {
+        allow: 'multipart/form-data',
+        multipart: true,
+        output: 'stream',
+        parse: true,
+        maxBytes: 512000
+      }
+    }
+  },
 
-  { method: 'POST', path: '/playlists', handler: playlistsHandler.postPlaylistHandler.bind(playlistsHandler), options: { auth: 'openmusic_jwt' } },
-  { method: 'GET', path: '/playlists', handler: playlistsHandler.getPlaylistsHandler.bind(playlistsHandler), options: { auth: 'openmusic_jwt' } },
-  { method: 'DELETE', path: '/playlists/{id}', handler: playlistsHandler.deletePlaylistHandler.bind(playlistsHandler), options: { auth: 'openmusic_jwt' } },
+  // Album likes
+  { method: 'POST', path: '/albums/{id}/likes', handler: albumLikesHandler.postAlbumLikeHandler, options: { auth: 'openmusic_jwt' } },
+  { method: 'DELETE', path: '/albums/{id}/likes', handler: albumLikesHandler.deleteAlbumLikeHandler, options: { auth: 'openmusic_jwt' } },
+  { method: 'GET', path: '/albums/{id}/likes', handler: albumLikesHandler.getAlbumLikesHandler },
 
-  { method: 'POST', path: '/playlists/{id}/songs', handler: playlistsHandler.postSongToPlaylistHandler.bind(playlistsHandler), options: { auth: 'openmusic_jwt' } },
-  { method: 'GET', path: '/playlists/{id}/songs', handler: playlistsHandler.getPlaylistSongsHandler.bind(playlistsHandler), options: { auth: 'openmusic_jwt' } },
-  { method: 'DELETE', path: '/playlists/{id}/songs', handler: playlistsHandler.deleteSongFromPlaylistHandler.bind(playlistsHandler), options: { auth: 'openmusic_jwt' } },
+  // Songs
+  { method: 'POST', path: '/songs', handler: songsHandler.postSongHandler },
+  { method: 'GET', path: '/songs', handler: songsHandler.getSongsHandler },
+  { method: 'GET', path: '/songs/{id}', handler: songsHandler.getSongByIdHandler },
+  { method: 'PUT', path: '/songs/{id}', handler: songsHandler.putSongByIdHandler },
+  { method: 'DELETE', path: '/songs/{id}', handler: songsHandler.deleteSongByIdHandler },
 
-  { method: 'GET', path: '/playlists/{id}/activities', handler: playlistsHandler.getPlaylistActivitiesHandler.bind(playlistsHandler), options: { auth: 'openmusic_jwt' } },
+  // Playlists
+  { method: 'POST', path: '/playlists', handler: playlistsHandler.postPlaylistHandler, options: { auth: 'openmusic_jwt' } },
+  { method: 'GET', path: '/playlists', handler: playlistsHandler.getPlaylistsHandler, options: { auth: 'openmusic_jwt' } },
+  { method: 'DELETE', path: '/playlists/{id}', handler: playlistsHandler.deletePlaylistHandler, options: { auth: 'openmusic_jwt' } },
 
-  { method: 'POST', path: '/collaborations', handler: collaborationsHandler.postCollaborationHandler.bind(collaborationsHandler), options: { auth: 'openmusic_jwt' } },
-  { method: 'DELETE', path: '/collaborations', handler: collaborationsHandler.deleteCollaborationHandler.bind(collaborationsHandler), options: { auth: 'openmusic_jwt' } }
+  // Playlist songs
+  { method: 'POST', path: '/playlists/{id}/songs', handler: playlistsHandler.postSongToPlaylistHandler, options: { auth: 'openmusic_jwt' } },
+  { method: 'GET', path: '/playlists/{id}/songs', handler: playlistsHandler.getPlaylistSongsHandler, options: { auth: 'openmusic_jwt' } },
+  { method: 'DELETE', path: '/playlists/{id}/songs', handler: playlistsHandler.deleteSongFromPlaylistHandler, options: { auth: 'openmusic_jwt' } },
+
+  // Playlist activities
+  { method: 'GET', path: '/playlists/{id}/activities', handler: playlistsHandler.getPlaylistActivitiesHandler, options: { auth: 'openmusic_jwt' } },
+
+  // Collaborations
+  { method: 'POST', path: '/collaborations', handler: collaborationsHandler.postCollaborationHandler, options: { auth: 'openmusic_jwt' } },
+  { method: 'DELETE', path: '/collaborations', handler: collaborationsHandler.deleteCollaborationHandler, options: { auth: 'openmusic_jwt' } },
+
+  // Export playlist
+  { method: 'POST', path: '/export/playlists/{id}', handler: exportsHandler.postExportPlaylistHandler, options: { auth: 'openmusic_jwt' } }
 ];

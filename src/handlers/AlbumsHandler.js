@@ -1,24 +1,21 @@
 const { default: autoBind } = require('auto-bind');
 const { validateAlbumPayload } = require('../validators/albums');
+const { validateUploadPayload } = require('../validators/uploads');
 
 class AlbumsHandler {
-  constructor(albumsService) {
+  constructor(albumsService, storageService) {
     this._albumsService = albumsService;
+    this._storageService = storageService;
     autoBind(this);
   }
 
   async postAlbumHandler(request, h) {
-    try {
-      validateAlbumPayload(request.payload);
-      const { name, year } = request.payload;
-      const albumId = await this._albumsService.addAlbum({ name, year });
-      const res = h.response({ status: 'success', data: { albumId } });
-      res.code(201);
-      return res;
-    } catch (error) {
-      console.error('Error in postAlbumHandler:', error);
-      throw error;
-    }
+    validateAlbumPayload(request.payload);
+    const { name, year } = request.payload;
+    const albumId = await this._albumsService.addAlbum({ name, year });
+    const res = h.response({ status: 'success', data: { albumId } });
+    res.code(201);
+    return res;
   }
 
   async getAlbumByIdHandler(request) {
@@ -28,22 +25,42 @@ class AlbumsHandler {
   }
 
   async putAlbumByIdHandler(request) {
-    try {
-      validateAlbumPayload(request.payload);
-      const { id } = request.params;
-      const { name, year } = request.payload;
-      await this._albumsService.editAlbumById(id, { name, year });
-      return { status: 'success', message: 'Album berhasil diperbarui' };
-    } catch (error) {
-      console.error('Error in putAlbumByIdHandler:', error);
-      throw error;
-    }
+    validateAlbumPayload(request.payload);
+    const { id } = request.params;
+    const { name, year } = request.payload;
+    await this._albumsService.editAlbumById(id, { name, year });
+    return { status: 'success', message: 'Album berhasil diperbarui' };
   }
 
   async deleteAlbumByIdHandler(request) {
     const { id } = request.params;
     await this._albumsService.deleteAlbumById(id);
     return { status: 'success', message: 'Album berhasil dihapus' };
+  }
+
+  async postAlbumCoverHandler(request, h) {
+    const { id } = request.params;
+    const { cover } = request.payload; // field form-data: cover
+    validateUploadPayload(cover);
+
+    const fileBuffer = await this._toBuffer(cover);
+    const filename = cover.hapi?.filename || 'cover-upload';
+
+    const { fileUrl } = await this._storageService.writeFile(fileBuffer, filename);
+    await this._albumsService.updateAlbumCover(id, fileUrl);
+
+    const res = h.response({ status: 'success', message: 'Sampul berhasil diunggah' });
+    res.code(201);
+    return res;
+  }
+
+  async _toBuffer(file) {
+    if (file._data) return file._data; // hapi can provide _data
+    const chunks = [];
+    for await (const chunk of file) {
+      chunks.push(chunk);
+    }
+    return Buffer.concat(chunks);
   }
 }
 

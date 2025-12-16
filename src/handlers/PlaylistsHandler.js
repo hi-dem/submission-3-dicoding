@@ -37,7 +37,6 @@ class PlaylistsHandler {
     const { songId } = request.payload;
     const { id: userId } = request.auth.credentials;
     await this._playlistsService.verifyPlaylistAccess(playlistId, userId);
-    // DIPERBAIKI: Pass userId ke service
     await this._playlistsService.addSongToPlaylist(playlistId, songId, userId);
     const res = h.response({ status: 'success', message: 'Lagu berhasil ditambahkan ke playlist' });
     res.code(201);
@@ -58,7 +57,6 @@ class PlaylistsHandler {
     const { songId } = request.payload;
     const { id: userId } = request.auth.credentials;
     await this._playlistsService.verifyPlaylistAccess(playlistId, userId);
-    // DIPERBAIKI: Pass userId ke service
     await this._playlistsService.removeSongFromPlaylist(playlistId, songId, userId);
     return { status: 'success', message: 'Lagu berhasil dihapus dari playlist' };
   }

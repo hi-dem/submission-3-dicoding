@@ -141,6 +141,33 @@ class PlaylistsService {
     );
     return result.rows;
   }
+
+  // Data untuk export playlist
+  async getPlaylistExportData(playlistId) {
+    const result = await pool.query(
+      `SELECT p.id as playlist_id, p.name as playlist_name,
+              s.id as song_id, s.title, s.performer
+       FROM playlists p
+       LEFT JOIN playlist_songs ps ON p.id = ps.playlist_id
+       LEFT JOIN songs s ON ps.song_id = s.id
+       WHERE p.id = $1`,
+      [playlistId]
+    );
+    if (!result.rowCount) throw new ClientError('Playlist tidak ditemukan', 404);
+
+    const { playlist_id, playlist_name } = result.rows[0];
+    const songs = result.rows
+      .filter((r) => r.song_id)
+      .map((r) => ({ id: r.song_id, title: r.title, performer: r.performer }));
+
+    return {
+      playlist: {
+        id: playlist_id,
+        name: playlist_name,
+        songs,
+      },
+    };
+  }
 }
 
 module.exports = PlaylistsService;
